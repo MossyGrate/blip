@@ -41,7 +41,7 @@ int main(void)
     check_camera_set_mode();
     check_camera_turn_signs();
 
-    printf("%d run, %d failed\n", tests_run, tests_failed);
+    printf("\n%d run, %d failed\n", tests_run, tests_failed);
     return tests_failed != 0;
 }
 

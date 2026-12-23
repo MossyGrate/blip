@@ -1,8 +1,8 @@
 #ifndef BLIP_GEOM_H
 #define BLIP_GEOM_H
 
-#include "bl_common.h"
-#include "bl_math.h"
+#include "bl_utils.h"
+#include "bl_vec.h"
 
 typedef struct {
     Vec2 a, b;

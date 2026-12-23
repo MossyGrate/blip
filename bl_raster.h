@@ -1,11 +1,10 @@
 #ifndef BLIP_RASTER_H
 #define BLIP_RASTER_H
 
-// Rasterizer api
-//
-//
-//
+// rasterizer
 
+#include "bl_common.h"
+#include "bl_utils.h"
 #include "bl_buffer.h"
 
 void bl_rasterize_point(BufferRgba *buf, int x, int y, ColorRgba color);

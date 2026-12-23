@@ -4,7 +4,6 @@
 #include <stdbool.h>
 
 #include "bl_raster.h"
-#include "bl_math.h"
 #include "bl_geom.h"
 
 // ++++ point ++++

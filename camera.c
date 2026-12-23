@@ -1,5 +1,6 @@
 // camera.c
 
+#include "bl_utils.h"
 #include "bl_camera.h"
 
 

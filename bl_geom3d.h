@@ -1,8 +1,7 @@
 #ifndef BLIP_GEOM3D_H
 #define BLIP_GEOM3D_H
 
-#include "bl_common.h"
-#include "bl_math3d.h"
+#include "bl_vec.h"
 
 
 // a plane: the points p where dot(n, p) + d == 0, n must be unit length.

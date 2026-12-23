@@ -3,8 +3,8 @@
 
 // camera
 
-#include "bl_common.h"
-#include "bl_math3d.h"
+#include "bl_utils.h"
+#include "bl_mat.h"
 
 
 // ++++ camera ++++

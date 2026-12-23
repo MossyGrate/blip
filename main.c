@@ -3,8 +3,8 @@
 
 #include "raylib.h"
 #include "bl_raster.h"
-#include "bl_math.h"
 #include "bl_geom.h"
+#include "bl_camera.h"
 #include "bl_render.h"
 
 
@@ -73,7 +73,7 @@ int main(void)
         cam.eye = vec3(0, 2, 5);
         cam.target = vec3(0, 0, 0);
         cam.up = vec3(0, 1, 0);
-        cam.fov_y = BL_PI / 4.0f;
+        cam.fov_y = BL_PI / 2.5f;
         cam.near = 1.0f;
         cam.far = 50.0f;
 

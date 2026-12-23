@@ -1,10 +1,12 @@
 #ifndef BLIP_RENDER_H
 #define BLIP_RENDER_H
 
-#include "bl_common.h"
-#include "bl_math3d.h"
+#include "bl_utils.h"
+#include "bl_vec.h"
+#include "bl_mat.h"
 #include "bl_geom.h"
 #include "bl_geom3d.h"
+#include "bl_buffer.h"
 #include "bl_camera.h"
 
 

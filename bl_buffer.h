@@ -1,12 +1,26 @@
 #ifndef BLIP_BUFFER_H
 #define BLIP_BUFFER_H
 
-// Buffer management api
-//
-//
-//
+// buffers
 
-#include "bl_common.h"
+#include "bl_utils.h"
+#include "bl_color.h"
+
+typedef struct {
+    int width, height;
+    ColorRgba *pixels;
+} BufferRgba;
+
+typedef struct {
+    int width, height;
+    float *depth;
+} BufferDepth;
+
+typedef struct {
+    BufferRgba *color;
+    BufferDepth *depth;
+} Framebuffer;
+
 
 BufferRgba *bl_create_buffer(int width, int height);
 void bl_destroy_buffer(BufferRgba *buf);
@@ -18,7 +32,7 @@ void bl_clear_depth(BufferDepth *zbuf, float v);
 
 Framebuffer *bl_create_framebuffer(int width, int height);
 void bl_destroy_framebuffer(Framebuffer *fb);
-void bl_clear_framebuffer(Framebuffer *fb, ColorRgba color);;
+void bl_clear_framebuffer(Framebuffer *fb, ColorRgba color);
 
 
 static inline void set_pixel(BufferRgba *buf, int x, int y, ColorRgba color)

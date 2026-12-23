@@ -3,6 +3,7 @@
 
 #include "bl_test.h"
 #include "bl_geom.h"
+#include "bl_color.h"
 
 static float sum_area2(const Triangle *t, int n);
 static int tris_valid(Poly p, const Triangle *t, int n, float sign);

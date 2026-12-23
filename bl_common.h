@@ -1,11 +1,13 @@
 #ifndef BLIP_COMMON_H
 #define BLIP_COMMON_H
 
+// common
+
+
 #include <stdint.h>
-#include <stddef.h>
 
 
-// ++++ colors ++++
+// ++++ color ++++
 
 typedef struct {
     uint8_t r, g, b, a;
@@ -13,40 +15,16 @@ typedef struct {
 
 static inline ColorRgba rgba(uint8_t r, uint8_t g, uint8_t b, uint8_t a)
 {
-    return (ColorRgba){ r, g, b, a };
+    return (ColorRgba){r, g, b, a};
 }
 
 static inline ColorRgba rgb(uint8_t r, uint8_t g, uint8_t b)
 {
-    return (ColorRgba){ r, g, b, 255 };
+    return (ColorRgba){r, g, b, 255};
 }
 
-// ---- default colors
-#define BL_WHITE   ((ColorRgba){255, 255, 255, 255})
-#define BL_BLACK   ((ColorRgba){0, 0, 0, 255})
-#define BL_RED     ((ColorRgba){255, 0, 0, 255})
-#define BL_GREEN   ((ColorRgba){0, 255, 0, 255})
-#define BL_BLUE    ((ColorRgba){0, 0, 255, 255})
 
-
-// ++++ buffers ++++
-
-typedef struct {
-    int width, height;
-    ColorRgba *pixels;
-} BufferRgba;
-
-typedef struct {
-    int width, height;
-    float *depth;
-} BufferDepth;
-
-typedef struct {
-    BufferRgba *color;
-    BufferDepth *depth;
-} Framebuffer;
-
-// ++++ vector ++++
+// ++++ vector +++
 
 typedef struct {
     int x, y;
@@ -91,13 +69,5 @@ typedef struct {
     float m[16];
 } Mat4;
 
-
-// ++++ constant ++++
-
-#define BL_PI       3.14159265358979323846f
-#define BL_HALFPI   (BL_PI / 2)
-#define BL_TAU      (2 * BL_PI)
-#define BL_DEG2RAD  (BL_PI / 180.0f)
-#define BL_RAD2DEG  (180.0f / BL_PI)
 
 #endif // BLIP_COMMON_H

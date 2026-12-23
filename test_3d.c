@@ -2,7 +2,8 @@
 #include <math.h>
 
 #include "bl_test.h"
-#include "bl_math3d.h"
+#include "bl_vec.h"
+#include "bl_mat.h"
 
 
 static void check_vec3_basic(void);

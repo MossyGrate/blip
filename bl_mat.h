@@ -1,7 +1,10 @@
-#ifndef BLIP_MATH3D_H
-#define BLIP_MATH3D_H
+#ifndef BLIP_MAT_H
+#define BLIP_MAT_H
 
-// 3D math
+#include "bl_utils.h"
+#include "bl_vec.h"
+
+// matrix
 //
 //   handedness:  right-handed. +X right, +Y up, +Z toward the viewer,
 //                so the camera looks down -Z.
@@ -13,80 +16,6 @@
 // The screen is y-down, so the front-face test flips sign after the viewport
 // transform. That is handled in the render layer, not here.
 
-#include "bl_common.h"
-#include "bl_math.h"
-
-
-// ++++ vec3 ++++
-
-static inline Vec3 vec3_add(Vec3 a, Vec3 b)
-{
-    return vec3(a.x + b.x, a.y + b.y, a.z + b.z);
-}
-
-static inline Vec3 vec3_sub(Vec3 a, Vec3 b)
-{
-    return vec3(a.x - b.x, a.y - b.y, a.z - b.z);
-}
-
-static inline Vec3 vec3_scale(Vec3 a, float s)
-{
-    return vec3(a.x * s, a.y * s, a.z * s);
-}
-
-static inline float vec3_dot(Vec3 a, Vec3 b)
-{
-    return a.x * b.x + a.y * b.y + a.z * b.z;
-}
-
-static inline Vec3 vec3_cross(Vec3 a, Vec3 b)
-{
-    return vec3(
-    a.y * b.z - a.z * b.y,
-    a.z * b.x - a.x * b.z,
-    a.x * b.y - a.y * b.x
-    );
-}
-
-static inline float vec3_len_sq(Vec3 v)
-{
-    return vec3_dot(v, v);
-}
-
-static inline float vec3_len(Vec3 v)
-{
-    return sqrtf(vec3_len_sq(v));
-}
-
-static inline Vec3 vec3_normalize(Vec3 v)
-{
-    // returns v scaled to length 1.
-    // a zero vector has no direction, so it returns (0,0,0)
-    float len = vec3_len(v);
-    return (len > 0.0f) ? vec3_scale(v, 1.0f / len) : vec3(0.0f, 0.0f, 0.0f);
-}
-
-static inline Vec3 vec3_lerp(Vec3 a, Vec3 b, float t)
-{
-    // a + t * (b - a): t = 0 gives a, t = 1 gives b,
-    // anything in between is the point that far along.
-    // t outside 0..1 extrapolates past either end.
-    // same form as vec2_lerp.
-    return vec3_add(a, vec3_scale(vec3_sub(b, a), t));
-}
-
-
-// ++++ vec4 ++++
-
-static inline Vec4 vec4_lerp(Vec4 a, Vec4 b, float t)
-{
-    return (Vec4){
-        .x = lerpf(a.x, b.x, t),
-        .y = lerpf(a.y, b.y, t),
-        .z = lerpf(a.z, b.z, t),
-        .w = lerpf(a.w, b.w, t),
-    };
-}
 
 
 // ++++ mat4 ++++
@@ -336,4 +265,5 @@ static inline Vec3 mat4_mul_dir(Mat4 a, Vec3 d)
 }
 
 
-#endif // BLIP_MATH3D_H
+
+#endif // BLIP_MAT_H
