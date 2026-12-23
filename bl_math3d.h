@@ -76,6 +76,19 @@ static inline Vec3 vec3_lerp(Vec3 a, Vec3 b, float t)
 }
 
 
+// ++++ vec4 ++++
+
+static inline Vec4 vec4_lerp(Vec4 a, Vec4 b, float t)
+{
+    return (Vec4){
+        .x = lerpf(a.x, b.x, t),
+        .y = lerpf(a.y, b.y, t),
+        .z = lerpf(a.z, b.z, t),
+        .w = lerpf(a.w, b.w, t),
+    };
+}
+
+
 // ++++ mat4 ++++
 
 static inline Mat4 mat4_identity(void)
