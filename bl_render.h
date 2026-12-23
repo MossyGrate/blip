@@ -5,6 +5,7 @@
 #include "bl_math3d.h"
 #include "bl_geom.h"
 #include "bl_geom3d.h"
+#include "bl_camera.h"
 
 
 // a vertex as the renderer carries it,
