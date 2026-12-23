@@ -48,7 +48,7 @@ void bl_rasterize_line(BufferRgba *buf, int x0, int y0, int x1, int y1, ColorRgb
 {
     if (!buf || !buf->pixels) return;
 
-    d_line(buf, x0, y0, x1, y1, color);
+    d_line(buf, (int)roundf(x0), (int)roundf(y0), (int)roundf(x1), (int)roundf(y1), color);
 }
 
 
