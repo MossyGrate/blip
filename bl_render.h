@@ -7,8 +7,6 @@
 #include "bl_geom.h"
 #include "bl_geom3d.h"
 #include "bl_buffer.h"
-#include "bl_camera.h"
-
 
 // a vertex as the renderer carries it,
 // a position plus the attributes that go with it

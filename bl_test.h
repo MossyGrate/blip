@@ -1,6 +1,9 @@
 #ifndef BLIP_TEST_H
 #define BLIP_TEST_H
 
+#include <stdio.h>
+#include <math.h>
+
 static int tests_run = 0;
 static int tests_failed = 0;
 

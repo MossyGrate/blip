@@ -5,6 +5,7 @@
 #include "bl_raster.h"
 #include "bl_geom.h"
 #include "bl_camera.h"
+#include "bl_camera_rig.h"
 #include "bl_render.h"
 
 
@@ -83,6 +84,7 @@ int main(void)
         BlCameraRig rig = camera_rig_fly_from(cam);
 
         bool auto_orbit = true;
+        float mouse_sens = 0.0025f;
 
         // model
         float spin = 0.0f;
@@ -114,6 +116,7 @@ int main(void)
 
 
             // camera
+            // rig.mode
             if (IsKeyPressed(KEY_TAB)) {
                 camera_rig_set_mode(&rig, rig.mode == BL_CAMERA_ORBIT ? BL_CAMERA_FLY : BL_CAMERA_ORBIT);
             }
@@ -121,22 +124,31 @@ int main(void)
 
             BlCameraInput in = {0};
 
-            // turning: the arrow keys turn the look direction the same way in
-            // both modes. orbit angles are the fly angles negated, so orbit mode
-            // flips the sign
-            float turn = 1.5f * dt * (rig.mode == BL_CAMERA_ORBIT ? -1.0f : 1.0f);
-            if (IsKeyDown(KEY_RIGHT)) in.yaw += turn;
-            if (IsKeyDown(KEY_LEFT)) in.yaw -= turn;
-            if (IsKeyDown(KEY_UP)) in.pitch += turn;
-            if (IsKeyDown(KEY_DOWN)) in.pitch -= turn;
+            // arrow keys: a held key is a turn rate, so it is scaled by dt
+            float turn = 1.5f * dt;
+            if (IsKeyDown(KEY_RIGHT)) camera_input_look(&in, rig.mode, turn, 0.0f);
+            if (IsKeyDown(KEY_LEFT))  camera_input_look(&in, rig.mode, -turn, 0.0f);
+            if (IsKeyDown(KEY_UP))    camera_input_look(&in, rig.mode, 0.0f, turn);
+            if (IsKeyDown(KEY_DOWN))  camera_input_look(&in, rig.mode, 0.0f, -turn);
 
-            if (auto_orbit && rig.mode == BL_CAMERA_ORBIT) in.yaw += dt * 0.5f;
+            // mouse look: right button and drag. the delta is a distance, so it is not
+            // scaled by dt. mouse up is a negative y delta, and up should be a
+            // positive look request
+            bool dragging = IsMouseButtonDown(MOUSE_BUTTON_RIGHT);
+            if (dragging) {
+                Vector2 d = GetMouseDelta();
+                // float grab = (rig.mode == BL_CAMERA_ORBIT) ? -1.0f : 1.0f;
+                camera_input_look(&in, rig.mode, d.x * mouse_sens, -d.y * mouse_sens);
+            }
+
+            // the slow automatic orbit: an orbit-angle change, not a "turn the view"
+            // request
+            if (auto_orbit && rig.mode == BL_CAMERA_ORBIT && !dragging) in.yaw += dt * 0.5f;
 
             // moving: the same keys do different things in each mode
             float step = (rig.mode == BL_CAMERA_FLY ? 4.0f : rig.radius * 0.5f) * dt;
             float dx = (IsKeyDown(KEY_D) ? 1.0f : 0.0f) - (IsKeyDown(KEY_A) ? 1.0f : 0.0f);
             float dy = (IsKeyDown(KEY_W) ? 1.0f : 0.0f) - (IsKeyDown(KEY_S) ? 1.0f : 0.0f);
-
             if (rig.mode == BL_CAMERA_FLY) {
                 in.right = dx * step;
                 in.forward = dy * step;

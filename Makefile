@@ -1,13 +1,13 @@
 CC      := gcc
-CFLAGS  := -Wall -Wextra -Wpedantic -I.
+CFLAGS  := -Wall -Wextra -Wpedantic -I. -MMD -MP
 LDFLAGS := -lm
 
 BUILD_DIR := build
 
-CORE_OBJS := $(BUILD_DIR)/buffer.o $(BUILD_DIR)/camera.o $(BUILD_DIR)/raster.o $(BUILD_DIR)/render.o
+CORE_OBJS := $(BUILD_DIR)/buffer.o $(BUILD_DIR)/camera_rig.o $(BUILD_DIR)/raster.o $(BUILD_DIR)/render.o
 
-TEST_SRCS := test_camera.c test_geom.c test_geom3d.c test_render.c test_draw.c test_3d.c
-TEST_EXES := $(addprefix $(BUILD_DIR)/,$(TEST_SRCS:.c=))
+TEST_NAMES := test_camera test_geom test_geom3d test_render test_draw test_3d
+TEST_EXES := $(addprefix $(BUILD_DIR)/,$(TEST_NAMES))
 
 # Default: build all tests
 all: $(TEST_EXES)
@@ -16,55 +16,27 @@ all: $(TEST_EXES)
 $(BUILD_DIR):
 	mkdir -p $(BUILD_DIR)
 
-$(BUILD_DIR)/test_camera: test_camera.c $(CORE_OBJS) | $(BUILD_DIR)
-	$(CC) $(CFLAGS) -o $@ $^ $(LDFLAGS)
-
-$(BUILD_DIR)/test_geom: test_geom.c | $(BUILD_DIR)
-	$(CC) $(CFLAGS) -o $@ $^ $(LDFLAGS)
-
-$(BUILD_DIR)/test_geom3d: test_geom3d.c $(CORE_OBJS) | $(BUILD_DIR)
-	$(CC) $(CFLAGS) -o $@ $^ $(LDFLAGS)
-
-$(BUILD_DIR)/test_render: test_render.c $(CORE_OBJS) | $(BUILD_DIR)
-	$(CC) $(CFLAGS) -o $@ $^ $(LDFLAGS)
-
-$(BUILD_DIR)/test_draw: test_draw.c $(CORE_OBJS) | $(BUILD_DIR)
-	$(CC) $(CFLAGS) -o $@ $^ $(LDFLAGS)
-
-$(BUILD_DIR)/test_3d: test_3d.c $(CORE_OBJS) | $(BUILD_DIR)
-	$(CC) $(CFLAGS) -o $@ $^ $(LDFLAGS)
+# Every test program is its own object pluse the core objects
+$(TEST_EXES): $(BUILD_DIR)/%: $(BUILD_DIR)/%.o $(CORE_OBJS)
+	$(CC) -o $@ $^ $(LDFLAGS)
 
 # Run all tests
 test: $(TEST_EXES)
-	@echo "=== Running all tests ==="
-	@echo ""
+	@echo "# Running all tests"
 	@for t in $(TEST_EXES); do \
-		echo "--- $$t ---"; \
+		echo "+++ $$t"; \
 		./$$t || exit 1; \
+		echo ""; \
 	done
-	@echo "=== All tests passed ==="
+	@echo "# ALL TESTS PASSED"
 
-test-camera: $(BUILD_DIR)/test_camera
-	./$(BUILD_DIR)/test_camera
+# Run one test: make test-camera, make test-geom, ...
+test-%: $(BUILD_DIR)/test_%
+	./$<
 
-test-geom: $(BUILD_DIR)/test_geom
-	./$(BUILD_DIR)/test_geom
-
-test-geom3d: $(BUILD_DIR)/test_geom3d
-	./$(BUILD_DIR)/test_geom3d
-
-test-render: $(BUILD_DIR)/test_render
-	./$(BUILD_DIR)/test_render
-
-test-draw: $(BUILD_DIR)/test_draw
-	./$(BUILD_DIR)/test_draw
-
-test-3d: $(BUILD_DIR)/test_3d
-	./$(BUILD_DIR)/test_3d
-
-# Demo
-$(BUILD_DIR)/blip: main.c $(CORE_OBJS) | $(BUILD_DIR)
-	$(CC) $(CFLAGS) -o $@ $^ $(LDFLAGS) -lraylib
+# The demo
+$(BUILD_DIR)/blip: $(BUILD_DIR)/main.o $(CORE_OBJS)
+	$(CC) -o $@ $^ -lraylib $(LDFLAGS)
 
 # Run demo
 run: $(BUILD_DIR)/blip
@@ -74,8 +46,14 @@ run: $(BUILD_DIR)/blip
 $(BUILD_DIR)/%.o: %.c | $(BUILD_DIR)
 	$(CC) $(CFLAGS) -c -o $@ $<
 
+# The dependency files written by -MMD: which headers each object includes
+-include $(wildcard $(BUILD_DIR)/*.d)
+
+# Keep the intermediate .o files instead of deleting them after linking
+.SECONDARY:
+
 # Clean
 clean:
 	rm -rf $(BUILD_DIR)
 
-.PHONY: all test clean test-camera test-geom test-geom3d test-render test-draw test-3d run
+.PHONY: all test clean run

@@ -2,6 +2,7 @@
 
 #include "bl_test.h"
 #include "bl_camera.h"
+#include "bl_camera_rig.h"
 
 
 static void check_camera(void);
@@ -24,8 +25,9 @@ static BlCameraRig fresh_fly(BlCamera *cam);
 static void check_camera_fly(void);
 
 static void check_camera_set_mode(void);
-
 static void check_camera_turn_signs(void);
+
+static void check_camera_input_look(void);
 
 int main(void)
 {
@@ -40,6 +42,7 @@ int main(void)
     check_camera_fly();
     check_camera_set_mode();
     check_camera_turn_signs();
+    check_camera_input_look();
 
     printf("\n%d run, %d failed\n", tests_run, tests_failed);
     return tests_failed != 0;
@@ -766,6 +769,88 @@ static void check_camera_turn_signs(void)
 
         camera_rig_apply(&ro, orbit_turn, &co);
         camera_rig_apply(&rf, fly_turn, &cf);
+
+        Vec3 fo = camera_forward(co);
+        Vec3 ff = camera_forward(cf);
+        CHECK_VEC3(fo, ff.x, ff.y, ff.z);
+    }
+}
+
+static void check_camera_input_look(void)
+{
+    BlCameraInput in;
+
+    // fly mode: right and up are the yaw and pitch as they are
+    in = (BlCameraInput){ 0 };
+    camera_input_look(&in, BL_CAMERA_FLY, 0.3f, 0.2f);
+    CHECK_NEAR(in.yaw, 0.3f);
+    CHECK_NEAR(in.pitch, 0.2f);
+
+    // orbit mode: both are negated
+    in = (BlCameraInput){ 0 };
+    camera_input_look(&in, BL_CAMERA_ORBIT, 0.3f, 0.2f);
+    CHECK_NEAR(in.yaw, -0.3f);
+    CHECK_NEAR(in.pitch, -0.2f);
+
+    // left and down are negative requests
+    in = (BlCameraInput){ 0 };
+    camera_input_look(&in, BL_CAMERA_FLY, -0.5f, -0.1f);
+    CHECK_NEAR(in.yaw, -0.5f);
+    CHECK_NEAR(in.pitch, -0.1f);
+    in = (BlCameraInput){ 0 };
+    camera_input_look(&in, BL_CAMERA_ORBIT, -0.5f, -0.1f);
+    CHECK_NEAR(in.yaw, 0.5f);
+    CHECK_NEAR(in.pitch, 0.1f);
+
+    // requests stack: two calls add
+    in = (BlCameraInput){ 0 };
+    camera_input_look(&in, BL_CAMERA_FLY, 0.1f, 0.0f);
+    camera_input_look(&in, BL_CAMERA_FLY, 0.2f, 0.05f);
+    CHECK_NEAR(in.yaw, 0.3f);
+    CHECK_NEAR(in.pitch, 0.05f);
+
+    // and they stack onto what is already there, such as the auto-orbit
+    in = (BlCameraInput){ .yaw = 0.25f };
+    camera_input_look(&in, BL_CAMERA_ORBIT, 0.1f, 0.0f);
+    CHECK_NEAR(in.yaw, 0.15f);
+
+    // nothing but yaw and pitch is touched
+    in = (BlCameraInput){ .forward = 1, .right = 2, .zoom = 3, .pan_x = 4, .pan_y = 5 };
+    camera_input_look(&in, BL_CAMERA_FLY, 0.1f, 0.1f);
+    CHECK_NEAR(in.forward, 1.0f);
+    CHECK_NEAR(in.right, 2.0f);
+    CHECK_NEAR(in.zoom, 3.0f);
+    CHECK_NEAR(in.pan_x, 4.0f);
+    CHECK_NEAR(in.pan_y, 5.0f);
+
+    // a zero request changes nothing, in either mode
+    in = (BlCameraInput){ .yaw = 0.4f, .pitch = 0.5f };
+    camera_input_look(&in, BL_CAMERA_FLY, 0.0f, 0.0f);
+    CHECK_NEAR(in.yaw, 0.4f);
+    CHECK_NEAR(in.pitch, 0.5f);
+    camera_input_look(&in, BL_CAMERA_ORBIT, 0.0f, 0.0f);
+    CHECK_NEAR(in.yaw, 0.4f);
+    CHECK_NEAR(in.pitch, 0.5f);
+
+    // the same request turns the view the same way in both modes, through the rig
+    Vec3 up = vec3(0, 1, 0);
+    BlCamera cams[3] = {
+        { vec3(0,0,5),     vec3(0,0,0),   up, BL_HALFPI, 1.0f, 10.0f },
+        { vec3(1,2,3),     vec3(-2,5,1),  up, BL_HALFPI, 1.0f, 10.0f },
+        { vec3(-4,0.5f,2), vec3(3,-1,-6), up, BL_HALFPI, 1.0f, 10.0f }
+    };
+    for (int i = 0; i < 3; i++) {
+        BlCamera co = cams[i];
+        BlCamera cf = cams[i];
+        BlCameraRig ro = camera_rig_orbit_from(co);
+        BlCameraRig rf = camera_rig_fly_from(cf);
+        BlCameraInput io = { 0 };
+        BlCameraInput iff = { 0 };
+
+        camera_input_look(&io, BL_CAMERA_ORBIT, 0.3f, 0.2f);
+        camera_input_look(&iff, BL_CAMERA_FLY, 0.3f, 0.2f);
+        camera_rig_apply(&ro, io, &co);
+        camera_rig_apply(&rf, iff, &cf);
 
         Vec3 fo = camera_forward(co);
         Vec3 ff = camera_forward(cf);

@@ -1,8 +1,6 @@
-// camera.c
+// camera_rig.c
 
-#include "bl_utils.h"
-#include "bl_camera.h"
-
+#include "bl_camera_rig.h"
 
 BlCameraRig camera_rig_orbit_from(BlCamera cam)
 {
