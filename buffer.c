@@ -4,6 +4,8 @@
 
 #include "bl_buffer.h"
 
+extern void bl_draw_bind_buffer(BufferRgba *buf);
+extern BufferRgba *bl_draw_get_buffer(void);
 
 BufferRgba *bl_create_buffer(int width, int height)
 {
@@ -21,12 +23,22 @@ BufferRgba *bl_create_buffer(int width, int height)
         return NULL;
     }
 
+    // bind buffer
+    if (bl_draw_get_buffer() == NULL) {
+        bl_draw_bind_buffer(buf);
+    }
+
     return buf;
 }
 
 void bl_destroy_buffer(BufferRgba *buf)
 {
     if (!buf) return;
+
+    // unbind buffer
+    if (bl_draw_get_buffer() == buf) {
+        bl_draw_bind_buffer(NULL);
+    }
 
     free(buf->pixels);
     free(buf);
