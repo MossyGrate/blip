@@ -51,6 +51,35 @@ void bl_rasterize_line(BufferRgba *buf, int x0, int y0, int x1, int y1, ColorRgb
 }
 
 
+// ++++ circle ++++
+
+static void d_circle(BufferRgba *buf, int xm, int ym, int r, ColorRgba color)
+{
+    // zingl's 4-quadrant
+
+    int x = -r;
+    int y = 0;
+    int err = 2 - 2 * r; // bottom left to top right
+
+    do {
+        set_pixel(buf, xm - x, ym + y, color);
+        set_pixel(buf, xm - y, ym - x, color);
+        set_pixel(buf, xm + x, ym - y, color);
+        set_pixel(buf, xm + y, ym + x, color);
+
+        r = err;
+        if (r <= y) err += ++y * 2 + 1;
+        if (r > x || err > y) err += ++x * 2 + 1;
+    } while (x < 0);
+}
+
+void bl_rasterize_circle(BufferRgba *buf, float x, float y, float r, ColorRgba color)
+{
+    if (!buf || !buf->pixels) return;
+
+    d_circle(buf, (int)roundf(x), (int)roundf(y), r, color);
+}
+
 // ++++ triangle ++++
 
 typedef struct {
