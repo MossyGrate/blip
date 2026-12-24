@@ -146,6 +146,30 @@ static inline void rect_edges(Rect r, Segment out[4])
     out[3] = (Segment){ bl, tl };
 }
 
+static inline Vec2 rect_center(Rect r)
+{
+    // rect center from min/max
+    return vec2((r.min.x + r.max.x) * 0.5f, (r.min.y + r.max.y) * 0.5f);
+}
+
+static inline Vec2 rect_size(Rect r)
+{
+    // rect size from min/max
+    return vec2(r.max.x - r.min.x, r.max.y - r.min.y);
+}
+
+static inline Rect rect_from_center(Vec2 center, Vec2 size)
+{
+    // centered-bounds rectangle from pos and size
+    Vec2 half = vec2(size.x * 0.5f, size.y * 0.5f);
+
+    return (Rect){
+        vec2(center.x - half.x, center.y - half.y),
+        vec2(center.x + half.x, center.y + half.y)
+    };
+}
+
+
 
 // ++++ tri ++++
 

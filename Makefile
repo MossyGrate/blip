@@ -4,7 +4,7 @@ LDFLAGS := -lm
 
 BUILD_DIR := build
 
-CORE_OBJS := $(BUILD_DIR)/buffer.o $(BUILD_DIR)/camera_rig.o $(BUILD_DIR)/raster.o $(BUILD_DIR)/render.o
+CORE_OBJS := $(BUILD_DIR)/buffer.o $(BUILD_DIR)/camera_rig.o $(BUILD_DIR)/raster.o $(BUILD_DIR)/render.o $(BUILD_DIR)/draw2.o
 
 TEST_NAMES := test_camera test_geom test_geom3d test_render test_draw test_3d
 TEST_EXES := $(addprefix $(BUILD_DIR)/,$(TEST_NAMES))
