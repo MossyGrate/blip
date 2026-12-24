@@ -1,12 +1,17 @@
+#define PRESENT_RAYLIB
+#define BLIP_PRESENT_IMPLEMENTATION
+
 #include <stdio.h>
 #include <math.h>
 
-#include "raylib.h"
+#include "bl_present.h"
 #include "bl_raster.h"
 #include "bl_geom.h"
 #include "bl_camera.h"
 #include "bl_camera_rig.h"
 #include "bl_render.h"
+#include "bl_draw2.h"
+#include "bl_draw3.h"
 
 
 #define SCR_W 640
@@ -18,9 +23,6 @@ bool draw_stats = 1;
 bool draw_fps = 1;
 
 
-static int draw_cube(Framebuffer *fb, Mat4 modelview, Mat4 proj, float near_dist,
-                     const Triangle3 cube[12], const ColorRgba face_color[6]);
-
 static inline ColorRgba dim_color(ColorRgba c, float f)
 {
     return (ColorRgba){
@@ -31,7 +33,7 @@ static inline ColorRgba dim_color(ColorRgba c, float f)
     };
 }
 
-static void draw_line3(BufferRgba *buf, Vec3 a, Vec3 b, Mat4 view, Mat4 proj,
+void draw_line3(BufferRgba *buf, Vec3 a, Vec3 b, Mat4 view, Mat4 proj,
 float near_z, ColorRgba color);
 
 static void draw_grid(BufferRgba *buf, Mat4 view, Mat4 proj,
@@ -54,18 +56,6 @@ int main(void)
     // window
     if (window) {
         InitWindow(SCR_W, SCR_H, "Blip");
-
-        // img
-        Image img = {
-            .data = buf->pixels,
-            .width = SCR_W,
-            .height = SCR_H,
-            .mipmaps = 1,
-            .format = PIXELFORMAT_UNCOMPRESSED_R8G8B8A8
-        };
-
-        // tex
-        Texture2D tex = LoadTextureFromImage(img);
 
         // colors
         ColorRgba color_bg = rgb(100, 100, 100);
@@ -170,20 +160,43 @@ int main(void)
             // drawings
             spin += dt;
 
-
             Mat4 model_a = mat4_trs(vec3(0, 0, 0), vec3(spin * 0.7f, spin, 0), vec3(1, 1, 1));
             Mat4 model_b = mat4_trs(vec3(0.8f, 0.4f, 1.5f), vec3(0, -spin, -spin), vec3(0.5f, 0.5f, 0.5f));
 
 
-            int drawn = draw_cube(fb, mat4_mul(view, model_a), proj, cam.near, cube, face_color);
-            drawn += draw_cube(fb, mat4_mul(view, model_b), proj, cam.near, cube, face_color1);
+            int drawn = bl_draw_cube(fb, mat4_mul(view, model_a), proj, cam.near, cube, face_color);
+            drawn += bl_draw_cube(fb, mat4_mul(view, model_b), proj, cam.near, cube, face_color1);
+
+
+            {
+                // bl_draw
+
+                Vec2 center = vec2(SCR_W * 0.5f, SCR_H * 0.5f);
+
+                // Segment s = {vec2(100,100), vec2(250,320)};
+                // bl_draw_line(s, BL_BLUE);
+
+                Rect r = rect_from_center(center, vec2(320, 250));
+                bl_draw_rect(r, BL_WHITE);
+
+                Circle c = {center, 50};
+                bl_draw_circle(c, BL_WHITE);
+
+                // float off = 100.0f;
+                // Triangle t = {
+                //     vec2_sub(center, vec2(off, 0)),
+                //     vec2_add(center, vec2(off, 0)),
+                //     vec2(center.x + off * 0.5f , center.y - off),
+                // };
+                // bl_draw_tri(t, BL_RED);
+
+            }
 
             // ++++++++++++++++++++++++++++++++
             // begin draw
-            UpdateTexture(tex, buf->pixels);
             BeginDrawing();
-            // ClearBackground(BLACK);
-            DrawTexture(tex, 0, 0, WHITE);
+            ClearBackground(BLACK);
+            bl_present(buf);
 
             // stats
             if (draw_stats) {
@@ -202,7 +215,7 @@ int main(void)
             EndDrawing();
         }
 
-        UnloadTexture(tex);
+        bl_present_cleanup();
         CloseWindow();
     }
 
@@ -210,27 +223,29 @@ int main(void)
     return 0;
 }
 
-static int draw_cube(Framebuffer *fb, Mat4 modelview, Mat4 proj, float near_dist,
-                     const Triangle3 cube[12], const ColorRgba face_color[6])
+static void draw_grid(BufferRgba *buf, Mat4 view, Mat4 proj,
+float near_z, float half_extent, float step,
+ColorRgba g_color, ColorRgba x_color, ColorRgba z_color)
 {
+    int count = (int)(half_extent / step);
+    for (int k = -count; k <= count; k++) {
+        float pos = k * step;
 
-    int drawn = 0;
-    for (int i = 0; i < 12; i++) {
-        ColorRgba c = face_color[i / 2];
-        Tri t = {
-            vertex(cube[i].a, c),
-            vertex(cube[i].b, c),
-            vertex(cube[i].c, c)
-        };
-        drawn += bl_render_tri(fb, modelview, proj, near_dist, t);
+        // along z
+        ColorRgba cz = (k == 0) ? z_color : g_color;
+        draw_line3(buf, vec3(pos, 0.0f, -half_extent), vec3(pos, 0.0f, half_extent),
+        view, proj, near_z, cz);
+
+        // along x
+        ColorRgba cx = (k == 0) ? x_color : g_color;
+        draw_line3(buf, vec3(-half_extent, 0.0f, pos), vec3(half_extent, 0.0f, pos),
+        view, proj, near_z, cx);
     }
-
-    return drawn;
 }
 
 
-static void draw_line3(BufferRgba *buf, Vec3 a, Vec3 b, Mat4 view, Mat4 proj,
-float near_z, ColorRgba color)
+void draw_line3(BufferRgba *buf, Vec3 a, Vec3 b, Mat4 view, Mat4 proj,
+                float near_z, ColorRgba color)
 {
     Vec4 va = mat4_mul_vec4(view, vec4(a.x, a.y, a.z, 1.0f));
     Vec4 vb = mat4_mul_vec4(view, vec4(b.x, b.y, b.z, 1.0f));
@@ -259,24 +274,4 @@ float near_z, ColorRgba color)
     };
 
     bl_rasterize_line(buf, sa.x, sa.y, sb.x, sb.y, color);
-}
-
-static void draw_grid(BufferRgba *buf, Mat4 view, Mat4 proj,
-float near_z, float half_extent, float step,
-ColorRgba g_color, ColorRgba x_color, ColorRgba z_color)
-{
-    int count = (int)(half_extent / step);
-    for (int k = -count; k <= count; k++) {
-        float pos = k * step;
-
-        // along z
-        ColorRgba cz = (k == 0) ? z_color : g_color;
-        draw_line3(buf, vec3(pos, 0.0f, -half_extent), vec3(pos, 0.0f, half_extent),
-        view, proj, near_z, cz);
-
-        // along x
-        ColorRgba cx = (k == 0) ? x_color : g_color;
-        draw_line3(buf, vec3(-half_extent, 0.0f, pos), vec3(half_extent, 0.0f, pos),
-        view, proj, near_z, cx);
-    }
 }
